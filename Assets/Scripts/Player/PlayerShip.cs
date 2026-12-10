@@ -31,8 +31,9 @@ public class PlayerShip : MonoBehaviour
     [SerializeField] Transform mesh;
     [SerializeField] CharacterController controller;
 
+    
     bool usingMouse = false;
-    bool thrusting = true;
+    bool thrusting = false;
     float speed;
     float targetSpeed;
     Vector3 moveInput = Vector3.zero;
@@ -109,82 +110,9 @@ public class PlayerShip : MonoBehaviour
             if(thrusting) ThrustControls();
             else StrafeControls();
 
-
-            //TogglesThrustMode
-            if(InputManager.player.ToggleThrustMode.WasPressedThisFrame())
-            {
-                if(thrusting)
-                {
-                    thrusting = false;
-                    thruster.emitting = false;
-                    camera.transform.parent = transform;
-                    reticle.rectTransform.anchoredPosition = Vector2.zero;
-                    reticlePosition = new Vector2(0.5f,0.5f);
-                }
-                else
-                {
-                    thrusting = true;
-                    thruster.emitting = true;
-                    camera.transform.parent = transform.parent;
-                }
-            }
-
-            //Shooting
-            if(InputManager.player.Shoot.WasPressedThisFrame())
-            {
-                if (equiped == Weapon.BLASTER)
-                {
-                    chargeEffect.gameObject.SetActive(true);
-                }
-                else if (equiped == Weapon.LAZER)
-                {
-                    FireLazer();
-                }
-            }
-            else if(InputManager.player.Shoot.WasReleasedThisFrame())
-            {
-                if (equiped == Weapon.LAZER)
-                {
-                    if (lazer)
-                    {
-                        lazer.GetComponent<Lazer>().endFire = true;
-                        lazer = null;
-                    }
-                }
-                else if (equiped == Weapon.BLASTER)
-                {
-                    chargeEffect.gameObject.SetActive(false);
-                    FireBlaster();
-                }
-            }
-
-            //Handles Lazer
-            if(InputManager.player.Shoot.IsPressed() && equiped == Weapon.LAZER)
-            {
-                UpdateLazer();
-            }
-            //Handles Blaster
-            else if(InputManager.player.Shoot.IsPressed() && equiped == Weapon.BLASTER)
-            {
-                chargeAmount += Time.deltaTime;
-            }
-
-            //Swapping Weapons
-            if(InputManager.player.ToggleWeapon.WasPressedThisFrame())
-            {
-                if(equiped == Weapon.BLASTER)
-                {
-                    if(chargeEffect.gameObject.activeSelf) chargeEffect.gameObject.SetActive(false);
-                    equiped = Weapon.LAZER;
-                }
-                else if(equiped == Weapon.LAZER)
-                {
-                    if(lazer) lazer.endFire = true;
-                    equiped = Weapon.BLASTER;
-                }
-
-                weaponText.text = equiped.ToString();               
-            }
+            AutoLevel();
+            ToggleThrustMode();
+            HandleWeapons();
         }
         else
         {
@@ -196,6 +124,96 @@ public class PlayerShip : MonoBehaviour
                 justDied = true;
             }
 
+        }
+    }
+
+    void AutoLevel()
+    {
+        if(transform.eulerAngles.z != 0 && !InputManager.player.Steer.IsPressed() && !InputManager.player.Aim.IsPressed())
+        {
+            float z = Mathf.LerpAngle(transform.eulerAngles.z, 0, 5 * Time.deltaTime);
+            transform.rotation = Quaternion.Euler(transform.eulerAngles.x, transform.eulerAngles.y, z);
+        }
+    }
+
+    void HandleWeapons()
+    {
+        //Shooting
+        if(InputManager.player.Shoot.WasPressedThisFrame())
+        {
+            if (equiped == Weapon.BLASTER)
+            {
+                chargeEffect.gameObject.SetActive(true);
+            }
+            else if (equiped == Weapon.LAZER)
+            {
+                FireLazer();
+            }
+        }
+        else if(InputManager.player.Shoot.WasReleasedThisFrame())
+        {
+            if (equiped == Weapon.LAZER)
+            {
+                if (lazer)
+                {
+                    lazer.GetComponent<Lazer>().endFire = true;
+                    lazer = null;
+                }
+            }
+            else if (equiped == Weapon.BLASTER)
+            {
+                chargeEffect.gameObject.SetActive(false);
+                FireBlaster();
+            }
+        }
+
+        //Handles Lazer
+        if(InputManager.player.Shoot.IsPressed() && equiped == Weapon.LAZER)
+        {
+            UpdateLazer();
+        }
+        //Handles Blaster
+        else if(InputManager.player.Shoot.IsPressed() && equiped == Weapon.BLASTER)
+        {
+            chargeAmount += Time.deltaTime;
+        }
+
+        //Swapping Weapons
+        if(InputManager.player.ToggleWeapon.WasPressedThisFrame())
+        {
+            if(equiped == Weapon.BLASTER)
+            {
+                if(chargeEffect.gameObject.activeSelf) chargeEffect.gameObject.SetActive(false);
+                equiped = Weapon.LAZER;
+            }
+            else if(equiped == Weapon.LAZER)
+            {
+                if(lazer) lazer.endFire = true;
+                equiped = Weapon.BLASTER;
+            }
+
+            weaponText.text = equiped.ToString();               
+        }
+    }
+
+    void ToggleThrustMode()
+    {
+        if(InputManager.player.ToggleThrustMode.WasPressedThisFrame())
+        {
+            if(thrusting)
+            {
+                thrusting = false;
+                thruster.emitting = false;
+                camera.transform.parent = transform;
+                reticle.rectTransform.anchoredPosition = Vector2.zero;
+                reticlePosition = new Vector2(0.5f,0.5f);
+            }
+            else
+            {
+                thrusting = true;
+                thruster.emitting = true;
+                camera.transform.parent = transform.parent;
+            }
         }
     }
 
@@ -222,11 +240,9 @@ public class PlayerShip : MonoBehaviour
         mesh.localEulerAngles = new Vector3(0,0, Mathf.LerpAngle(mesh.localEulerAngles.z,turnX, 10 * Time.deltaTime));
 
         //Aiming
-        Vector2 lookXY = InputManager.player.Aim.ReadValue<Vector2>();
-        float lookZ = InputManager.player.Rotate.ReadValue<float>();
-        transform.rotation *= Quaternion.AngleAxis(lookXY.x * turnSpeed * Time.deltaTime, Vector3.up);
-        transform.rotation *= Quaternion.AngleAxis(-lookXY.y * turnSpeed * Time.deltaTime, Vector3.right);
-        transform.rotation *= Quaternion.AngleAxis(lookZ * turnSpeed * Time.deltaTime, Vector3.forward);
+        Vector2 look = InputManager.player.Aim.ReadValue<Vector2>();
+        transform.rotation *= Quaternion.AngleAxis(look.x * turnSpeed * Time.deltaTime, Vector3.up);
+        transform.rotation *= Quaternion.AngleAxis(-look.y * turnSpeed * Time.deltaTime, Vector3.right);
     }
 
     void ThrustControls()
@@ -238,11 +254,9 @@ public class PlayerShip : MonoBehaviour
         mesh.localEulerAngles = new Vector3(0,0,Mathf.LerpAngle(mesh.localEulerAngles.z,turnX, 10 * Time.deltaTime));
 
         //Steering
-        Vector2 lookXY = InputManager.player.Steer.ReadValue<Vector2>();
-        float lookZ = InputManager.player.Rotate.ReadValue<float>();
-        transform.rotation *= Quaternion.AngleAxis(lookXY.x * turnSpeed * Time.deltaTime, Vector3.up);
-        transform.rotation *= Quaternion.AngleAxis(lookXY.y * turnSpeed * Time.deltaTime, Vector3.right);
-        transform.rotation *= Quaternion.AngleAxis(lookZ * turnSpeed * Time.deltaTime, Vector3.forward);
+        Vector2 look = InputManager.player.Steer.ReadValue<Vector2>();
+        transform.rotation *= Quaternion.AngleAxis(look.x * turnSpeed * Time.deltaTime, Vector3.up);
+        transform.rotation *= Quaternion.AngleAxis(look.y * turnSpeed * Time.deltaTime, Vector3.right);
 
 
         if(Gamepad.current.rightStick.ReadValue().magnitude > 0)

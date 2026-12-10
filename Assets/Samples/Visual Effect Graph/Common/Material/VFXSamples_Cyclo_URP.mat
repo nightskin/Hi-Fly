@@ -21,8 +21,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: VFXSamples_Cyclo_URP
-  m_Shader: {fileID: -6465566751694194690, guid: 7361e086f0e9c6e4d8ded78fffb3870a,
-    type: 3}
+  m_Shader: {fileID: -6465566751694194690, guid: 7361e086f0e9c6e4d8ded78fffb3870a, type: 3}
   m_Parent: {fileID: 2100000, guid: f4d08830fc85760439e849eb45082162, type: 2}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -62,4 +61,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  version: 10
+  version: 11
