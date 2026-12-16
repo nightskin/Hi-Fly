@@ -166,10 +166,7 @@ MonoBehaviour:
   separationRadius: 10
   turnRate: 10
   fireRate: 2
-  moveSpeed: 100
-  maxTurnTime: 7
-  minTurnTime: 1
-  isSmart: 1
+  moveSpeed: 50
 --- !u!114 &7978833964992945737
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -190,6 +187,7 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 1d0ca21e68e09724b951cdeeebbe4bce, type: 2}
   - {fileID: 2100000, guid: 1d0ca21e68e09724b951cdeeebbe4bce, type: 2}
   - {fileID: 2100000, guid: 1d0ca21e68e09724b951cdeeebbe4bce, type: 2}
+  hp: 0
 --- !u!114 &-2206290432636866133
 MonoBehaviour:
   m_ObjectHideFlags: 0

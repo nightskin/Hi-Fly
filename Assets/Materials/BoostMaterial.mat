@@ -38,10 +38,12 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _LineAmount: 0.75
+    - _Lines: 1
     - _QueueControl: 0
     - _QueueOffset: 0
     - _Show: 0
-    - _Speed: 0.1
+    - _Speed: 0.2
     m_Colors:
     - _Direction: {r: 0.5, g: 0.5, b: 0, a: 0}
     - _ForwardOffset: {r: 0.5, g: 0.5, b: 0, a: 0}

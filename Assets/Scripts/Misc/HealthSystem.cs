@@ -14,13 +14,16 @@ public class HealthSystem : MonoBehaviour
     float damageFlicker = 0.05f;
 
     MeshRenderer meshRenderer;
-    Material[] defaultMaterial;
+    Material[] defaultMaterials;
+
+    void Start()
+    {
+        meshRenderer = GetComponent<MeshRenderer>();
+        defaultMaterials = meshRenderer.materials;
+    }
 
     void OnEnable()
     {
-        meshRenderer = GetComponent<MeshRenderer>();
-        defaultMaterial = meshRenderer.materials;
-        
         hp = maxHP;
         if(healthBar)
         {
@@ -45,7 +48,7 @@ public class HealthSystem : MonoBehaviour
             }
             else
             {
-                meshRenderer.materials = defaultMaterial;
+                meshRenderer.materials = defaultMaterials;
                 flickering = false;
             }
         }

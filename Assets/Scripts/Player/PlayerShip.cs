@@ -21,15 +21,14 @@ public class PlayerShip : MonoBehaviour
     //Necessary Components
     public HealthSystem health;
     public Camera camera;
-    [SerializeField] GameObject boostEffect;
+    [SerializeField] Material boostEffect;
     [SerializeField] GameObject lockUI;
-    [SerializeField] Transform hud;
-    [SerializeField] Material chargeMaterial;
-    [SerializeField] ParticleSystem chargeEffect;
+    [SerializeField] RectTransform hud;
+    public ParticleSystem chargeEffect;
     [SerializeField] TrailRenderer thruster;
-    [SerializeField] Transform bulletSpawn;
-    [SerializeField] Transform mesh;
-    [SerializeField] CharacterController controller;
+    public  Transform bulletSpawn;
+    public Transform mesh;
+    public CharacterController controller;
 
     
     bool usingMouse = false;
@@ -44,21 +43,15 @@ public class PlayerShip : MonoBehaviour
     [SerializeField] float acceleration = 10;
 
     //For Shooting
-    public Weapon equiped = Weapon.BLASTER;
-    public enum Weapon
-    {
-        LAZER,
-        BLASTER,
-    }
+    public List<PlayerWeapon> weapons = new List<PlayerWeapon>();
+    int equipIndex =  0;
 
-    [SerializeField] Text weaponText;
-    [SerializeField] Image reticle;
-    Vector2 reticlePosition = new Vector2(0.5f,0.5f);
-    [SerializeField] LayerMask lockOnLayer;
-    RaycastHit lockOn;
+    public  Text weaponText;
+    public Image reticle;
+    [HideInInspector] public Vector2 reticlePosition = new Vector2(0.5f,0.5f);
+    public LayerMask lockOnLayer;
+    [HideInInspector] public RaycastHit lockOn;
     
-    float chargeAmount = 0;
-    Lazer lazer = null;
 
     bool justDied;
 
@@ -71,7 +64,11 @@ public class PlayerShip : MonoBehaviour
         mesh.GetComponent<MeshRenderer>().materials[1].SetColor("_MainColor", GameSettings.playerStripeColor);
 
         targetSpeed = baseSpeed;
-        weaponText.text = equiped.ToString();
+        
+        weapons.Add(new ChargeBlaster());
+        weapons.Add(new Raverlazer());
+        weaponText.text = weapons[equipIndex].name;
+
         if(!camera) camera = Camera.main;
     }
     
@@ -80,10 +77,12 @@ public class PlayerShip : MonoBehaviour
         //Boosting
         if(InputManager.player.Boost.IsPressed() && thrusting)
         {
+            boostEffect.SetInt("_Show", 1);
             targetSpeed = boostSpeed;
         }
         else
         {
+            boostEffect.SetInt("_Show", 0);
             targetSpeed = baseSpeed;
         }
         
@@ -95,6 +94,7 @@ public class PlayerShip : MonoBehaviour
         if (Physics.SphereCast(ray, 4, out lockOn, Camera.main.farClipPlane, lockOnLayer))
         {
             reticle.color = Color.red;
+            
         }
         else
         {
@@ -141,58 +141,24 @@ public class PlayerShip : MonoBehaviour
         //Shooting
         if(InputManager.player.Shoot.WasPressedThisFrame())
         {
-            if (equiped == Weapon.BLASTER)
-            {
-                chargeEffect.gameObject.SetActive(true);
-            }
-            else if (equiped == Weapon.LAZER)
-            {
-                FireLazer();
-            }
+            weapons[equipIndex].FirePressed(this);
+        }
+        else if(InputManager.player.Shoot.IsPressed())
+        {
+            weapons[equipIndex].FireDown(this);
         }
         else if(InputManager.player.Shoot.WasReleasedThisFrame())
         {
-            if (equiped == Weapon.LAZER)
-            {
-                if (lazer)
-                {
-                    lazer.GetComponent<Lazer>().endFire = true;
-                    lazer = null;
-                }
-            }
-            else if (equiped == Weapon.BLASTER)
-            {
-                chargeEffect.gameObject.SetActive(false);
-                FireBlaster();
-            }
-        }
-
-        //Handles Lazer
-        if(InputManager.player.Shoot.IsPressed() && equiped == Weapon.LAZER)
-        {
-            UpdateLazer();
-        }
-        //Handles Blaster
-        else if(InputManager.player.Shoot.IsPressed() && equiped == Weapon.BLASTER)
-        {
-            chargeAmount += Time.deltaTime;
+            weapons[equipIndex].FireReleased(this);
         }
 
         //Swapping Weapons
         if(InputManager.player.ToggleWeapon.WasPressedThisFrame())
         {
-            if(equiped == Weapon.BLASTER)
-            {
-                if(chargeEffect.gameObject.activeSelf) chargeEffect.gameObject.SetActive(false);
-                equiped = Weapon.LAZER;
-            }
-            else if(equiped == Weapon.LAZER)
-            {
-                if(lazer) lazer.endFire = true;
-                equiped = Weapon.BLASTER;
-            }
+            if(equipIndex == 0) equipIndex = 1;
+            else if(equipIndex == 1) equipIndex = 0;
 
-            weaponText.text = equiped.ToString();               
+            weaponText.text = weapons[equipIndex].name;               
         }
     }
 
@@ -293,93 +259,4 @@ public class PlayerShip : MonoBehaviour
         }
     }
 
-    void FireBlaster()
-    {
-        //Initialize Bullet
-        GameObject obj = GameManager.Get().objectPool.Spawn("bullet", bulletSpawn.position);
-        if (obj)
-        {
-            Bullet b = obj.GetComponent<Bullet>();
-            b.owner = mesh.gameObject;
-
-            if(chargeAmount >= 1)
-            {
-                b.isPowerBomb = true;
-            }
-            else
-            {
-                b.isPowerBomb = false;
-            }
-
-            if (lockOn.collider)
-            {
-                b.homingTarget = lockOn.collider.transform;
-            }
-            else
-            {
-                Ray ray = Camera.main.ScreenPointToRay(reticle.rectTransform.position);
-                if (Physics.Raycast(ray, out RaycastHit hit))
-                {
-                    if (hit.transform.gameObject == b.owner)
-                    {
-                        b.direction = ray.direction;
-                    }
-                    else
-                    {
-                        b.direction = (hit.point - bulletSpawn.position).normalized;
-                    }
-                }
-                else
-                {
-                    b.direction = ray.direction;
-                }
-            }
-            chargeAmount = 0;
-        }
-    }
-    
-    void FireLazer()
-    {
-        if (!lazer)
-        {
-            lazer = GameManager.Get().objectPool.Spawn("lazer", Vector3.zero).GetComponent<Lazer>();
-            lazer.owner = mesh.gameObject;
-
-            Ray ray = Camera.main.ScreenPointToRay(reticle.rectTransform.position);
-            if (Physics.Raycast(ray, out RaycastHit hit, Camera.main.farClipPlane, lockOnLayer))
-            {
-                lazer.direction = (hit.point - lazer.origin).normalized;
-            }
-            else
-            {
-                lazer.direction = ray.direction;
-            }
-        }
-    }
-
-    void UpdateLazer()
-    {
-        if (lazer)
-        {
-            if (lockOn.collider)
-            {
-                lazer.direction = (lockOn.point - lazer.origin).normalized;
-            }
-            else
-            {
-                Ray ray = Camera.main.ScreenPointToRay(reticle.rectTransform.position);
-                if (Physics.Raycast(ray, out RaycastHit hit, Camera.main.farClipPlane))
-                {
-                    if (hit.transform.tag != "Player")
-                    {
-                        lazer.direction = (hit.point - lazer.origin).normalized;
-                    }
-                }
-                else
-                {
-                    lazer.direction = ray.direction;
-                }
-            }
-        }
-    }
 }

@@ -18,6 +18,7 @@ public class EnemyShip : MonoBehaviour
     float shootTimer = 0;
     float steerTimer;
     float pauseTimer = 5;
+    bool stunned = false;
 
     void OnEnable()
     {
@@ -35,7 +36,7 @@ public class EnemyShip : MonoBehaviour
     {
         if (GameManager.Get().state == GameManager.GameState.GAME_PLAY)
         {
-            if (health.IsAlive())
+            if (health.IsAlive() && !stunned)
             {
                 if(steerTimer > 0)
                 {
@@ -164,5 +165,10 @@ public class EnemyShip : MonoBehaviour
         return steer;
     }
     
-
+    public IEnumerator Stun(float amount)
+    {
+        stunned = true;
+        yield return new WaitForSeconds(amount);
+        stunned = false;
+    }
 }

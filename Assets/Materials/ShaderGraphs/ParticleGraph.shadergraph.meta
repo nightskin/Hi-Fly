@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: a20fc8f9e8436980084839dd8a949116
+guid: be80c64d61204364a824a20d2653aade
 ScriptedImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -10,9 +10,11 @@ ScriptedImporter:
   script: {fileID: 11500000, guid: 625f186215c104763be7675aa2d941aa, type: 3}
   useAsTemplate: 0
   exposeTemplateAsShader: 0
+  indexedData: {instanceID: 0}
   template:
     name: 
     category: 
     description: 
     icon: {instanceID: 0}
     thumbnail: {instanceID: 0}
+    order: 0

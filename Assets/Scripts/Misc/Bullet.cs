@@ -131,10 +131,11 @@ public class Bullet : MonoBehaviour
                     HealthSystem health = rayhit.transform.GetComponent<HealthSystem>();
                     if (health)
                     {
+                        EnemyShip enemyShip = rayhit.transform.GetComponent<EnemyShip>();
+                        if(enemyShip) StartCoroutine(enemyShip.Stun(0.1f));
                         health.TakeDamage(power);
                         if(health.IsDead())
                         {
-                            EnemyShip enemyShip = rayhit.transform.GetComponent<EnemyShip>();
                             if(enemyShip) enemyShip.Die();
                         }
                     }
