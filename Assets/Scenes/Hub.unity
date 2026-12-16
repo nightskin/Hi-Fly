@@ -409,7 +409,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 2147483647
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1875457828
 Transform:
   m_ObjectHideFlags: 0
@@ -438,10 +438,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyWaveManager
   objectPool: {fileID: 4882395124582426038}
-  minTime: 0
-  maxTime: 5
-  minEnemies: 7
-  maxEnemies: 7
+  minTime: 1
+  maxTime: 7
+  minEnemies: 10
+  maxEnemies: 15
   infinite: 1
   enemiesInWave: 0
   timeBeforeNextWave: 5

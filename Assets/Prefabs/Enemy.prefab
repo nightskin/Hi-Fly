@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1932718222967893439}
   - component: {fileID: 3277986585595077146}
   - component: {fileID: 763720946152576720}
-  - component: {fileID: 3057119808705606618}
+  - component: {fileID: 5751490316056458173}
   - component: {fileID: 3277986585595077125}
   - component: {fileID: 3277986585595077124}
   - component: {fileID: 7978833964992945737}
@@ -22,7 +22,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1932718222967893439
 Transform:
   m_ObjectHideFlags: 0
@@ -99,7 +99,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &3057119808705606618
+--- !u!65 &5751490316056458173
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -114,12 +114,12 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 15.208713, y: 4.321704, z: 9.883953}
-  m_Center: {x: 0, y: 1.3110602, z: -0.44428205}
+  m_Size: {x: 15.208714, y: 4.321704, z: 9.883954}
+  m_Center: {x: 0, y: -0.535321, z: 0.44428205}
 --- !u!54 &3277986585595077125
 Rigidbody:
   m_ObjectHideFlags: 0

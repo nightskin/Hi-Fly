@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 7305079670371382639}
   - component: {fileID: 7305079670371382637}
   - component: {fileID: -1048180488164767668}
-  - component: {fileID: -4044343467507740741}
   m_Layer: 0
   m_Name: Bullet
   m_TagString: Untagged
@@ -170,12 +169,10 @@ MonoBehaviour:
   trail: {fileID: 7305079670371382639}
   shootSound: {fileID: 8300000, guid: cea60a9edf8d0cb44978ac5dba39bc31, type: 3}
   hitSound: {fileID: 8300000, guid: 673b1d10e04d4da4b8cfc53eb2a28282, type: 3}
-  intensity: 2
-  lifetime: 3
+  max_lifetime: 5
   power: 1
   maxSpeed: 1000
   isPowerBomb: 0
-  directHoming: 0
   homingTarget: {fileID: 0}
   owner: {fileID: 0}
   direction: {x: 0, y: 0, z: 0}
@@ -276,16 +273,3 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &-4044343467507740741
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7305079670371382638}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 14294570097fc6e40b58192ee5df4f31, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  audio: {fileID: -1048180488164767668}

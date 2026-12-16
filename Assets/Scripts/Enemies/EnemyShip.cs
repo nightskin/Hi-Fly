@@ -12,16 +12,20 @@ public class EnemyShip : MonoBehaviour
     [SerializeField] float turnRate = 10;
 
     [SerializeField] float fireRate = 1;
-    [SerializeField] float moveSpeed = 75;
+    [SerializeField] float defaultMoveSpeed = 50;
+    [SerializeField] float stunMoveSpeed = 10;
+    float moveSpeed;
 
     Vector3 direction;
     float shootTimer = 0;
-    float steerTimer;
+    float steerTimer = 5;
     float pauseTimer = 5;
-    bool stunned = false;
+
+
 
     void OnEnable()
     {
+        moveSpeed = defaultMoveSpeed;
         steerTimer = Random.Range(2.5f,10);
         pauseTimer = Random.Range(2.5f,10);
         effect.enabled = true;
@@ -36,7 +40,7 @@ public class EnemyShip : MonoBehaviour
     {
         if (GameManager.Get().state == GameManager.GameState.GAME_PLAY)
         {
-            if (health.IsAlive() && !stunned)
+            if (health.IsAlive())
             {
                 if(steerTimer > 0)
                 {
@@ -75,7 +79,6 @@ public class EnemyShip : MonoBehaviour
                 Die();
             }
         }
-
     }
     
     void OnTriggerEnter(Collider other)
@@ -167,8 +170,8 @@ public class EnemyShip : MonoBehaviour
     
     public IEnumerator Stun(float amount)
     {
-        stunned = true;
+        moveSpeed = stunMoveSpeed;
         yield return new WaitForSeconds(amount);
-        stunned = false;
+        moveSpeed = defaultMoveSpeed;
     }
 }

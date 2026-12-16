@@ -3,10 +3,10 @@ using UnityEngine;
 public class Bullet : MonoBehaviour
 {
     //Components
-    ObjectPoolManager objectPool;
     [SerializeField] AudioSource sfx;
     public TrailRenderer trail;
     [SerializeField] AudioClip shootSound;
+    [SerializeField] AudioClip hitSound;
 
     // Bullet Atttributes
     public float max_lifetime = 5;
@@ -20,18 +20,15 @@ public class Bullet : MonoBehaviour
     [HideInInspector] public Vector3 direction;
 
     Vector3 prevPosition;
-    bool hit;
+    bool hadCollided;
     float lifetime = 0;
 
-    void Start()
-    {
-        objectPool = GameManager.Get().objectPool;    
-    }
+
     void OnEnable()
     {
         trail.Clear();
         direction = Vector3.zero;
-        hit = false;
+        hadCollided = false;
         sfx.clip = shootSound;
         sfx.Play();
         trail.emitting = true;
@@ -60,7 +57,7 @@ public class Bullet : MonoBehaviour
             }
 
             //If bullet has not hit something check collisions
-            if (!hit)
+            if (!hadCollided)
             {
                 CheckCollisions();
             }
@@ -85,18 +82,7 @@ public class Bullet : MonoBehaviour
     }
     void CheckCollisions()
     {
-        if(homingTarget)
-        {
-            if(Vector3.Distance(homingTarget.transform.position, transform.position) < 1)
-            {
-                if(isPowerBomb) GameManager.Get().objectPool.Spawn("powerBomb", homingTarget.position);
-                else GameManager.Get().objectPool.Spawn("sparks", homingTarget.position);
-                HealthSystem health = homingTarget.GetComponent<HealthSystem>();
-                if(health) health.TakeDamage(power); 
-                hit = true;
-            }
-        }
-        else if (Physics.Linecast(prevPosition, transform.position, out RaycastHit rayhit))
+        if (Physics.Linecast(prevPosition, transform.position, out RaycastHit rayhit))
         {
             if (rayhit.transform.gameObject != owner)
             {
@@ -115,35 +101,35 @@ public class Bullet : MonoBehaviour
                     {
                         planet.RemoveBlock(rayhit);
                     }
-                    hit = true;
+                    hadCollided = true;
                 }
                 else if (rayhit.transform.tag == "Surface")
                 {
                     if(isPowerBomb) GameManager.Get().objectPool.Spawn("powerBomb", rayhit.point);
                     else GameManager.Get().objectPool.Spawn("sparks", rayhit.point);
-                    hit = true;
+                    hadCollided = true;
                 }
                 else if (rayhit.transform.tag == "Enemy" || rayhit.transform.tag == "Player")
-                {
+                {   
                     if(isPowerBomb) GameManager.Get().objectPool.Spawn("powerBomb", rayhit.point);
-                    else GameManager.Get().objectPool.Spawn("sparks", rayhit.point);
+                    else
+                    {
+                        GameManager.Get().objectPool.Spawn("sparks", rayhit.point);
+                        sfx.PlayOneShot(hitSound);
+                    }
 
                     HealthSystem health = rayhit.transform.GetComponent<HealthSystem>();
                     if (health)
                     {
                         EnemyShip enemyShip = rayhit.transform.GetComponent<EnemyShip>();
-                        if(enemyShip) StartCoroutine(enemyShip.Stun(0.1f));
+                        if(enemyShip) StartCoroutine(enemyShip.Stun(0.25f));
                         health.TakeDamage(power);
                         if(health.IsDead())
                         {
                             if(enemyShip) enemyShip.Die();
                         }
                     }
-                    else
-                    {
-                        Debug.Log("Enemy Does Not Have Health Script");
-                    }
-                    hit = true;
+                    hadCollided = true;
                 }
                 else if (rayhit.transform.tag == "Reflective")
                 {
