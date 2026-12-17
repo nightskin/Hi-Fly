@@ -4,7 +4,6 @@ using UnityEngine.UI;
 
 public class Settings : MonoBehaviour
 {
-    string lastMenuOpen = "";
     [SerializeField] Slider aimSlider;
     [SerializeField] Text aimText;
 
@@ -62,39 +61,35 @@ public class Settings : MonoBehaviour
     public void BackToGeneralSettings()
     {
         sceneNodeManager.SetActiveSceneNode("SettingsMenu");
-        GameObject obj = sceneNodeManager.GetSceneNode("SettingsMenu").transform.Find(lastMenuOpen).gameObject;
+        GameObject obj = sceneNodeManager.GetSceneNode("SettingsMenu").GetComponent<SceneNode>().firstSelected;
         eventSystem.SetSelectedGameObject(obj);
     }
 
     public void OpenSoundSettings()
     {
-        lastMenuOpen = "Sound";
         sceneNodeManager.SetActiveSceneNode("SoundSettings");
-        GameObject obj = sceneNodeManager.GetSceneNode("SoundSettings").transform.Find("MusicVolume").gameObject;
+        GameObject obj = sceneNodeManager.GetSceneNode("SoundSettings").GetComponent<SceneNode>().firstSelected;
         eventSystem.SetSelectedGameObject(obj);
     }
 
     public void OpenGameSettings()
     {
-        lastMenuOpen = "Game";
         sceneNodeManager.SetActiveSceneNode("GameSettings");
-        GameObject obj = sceneNodeManager.GetSceneNode("GameSettings").transform.GetChild(2).gameObject;
+        GameObject obj = sceneNodeManager.GetSceneNode("GameSettings").GetComponent<SceneNode>().firstSelected;
         eventSystem.SetSelectedGameObject(obj);
     }
 
     public void OpenControlSettings()
     {
-        lastMenuOpen = "Control";
         sceneNodeManager.SetActiveSceneNode("ControlSettings");
-        GameObject obj = sceneNodeManager.GetSceneNode("ControlSettings").transform.Find("AimSensitivity").gameObject;
+        GameObject obj = sceneNodeManager.GetSceneNode("ControlSettings").GetComponent<SceneNode>().firstSelected;
         eventSystem.SetSelectedGameObject(obj);
     }
     
     public void OpenGraphicSettings()
     {
-        lastMenuOpen = "Graphics";
         sceneNodeManager.SetActiveSceneNode("GraphicSettings");
-        GameObject obj = sceneNodeManager.GetSceneNode("GraphicSettings").transform.GetChild(0).gameObject;
+        GameObject obj = sceneNodeManager.GetSceneNode("GraphicSettings").GetComponent<SceneNode>().firstSelected;
         eventSystem.SetSelectedGameObject(obj);
     }
     

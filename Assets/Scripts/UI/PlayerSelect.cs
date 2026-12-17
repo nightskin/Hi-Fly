@@ -24,13 +24,13 @@ public class PlayerSelect : MonoBehaviour
     public void Next()
     {
         eventSystem.gameObject.SetActive(false);
-        StartCoroutine(SceneLoader.instance.Load("GameMode"));
+        StartCoroutine(SceneLoader.instance.Load("Hub"));
     }
 
     public void Back()
     {
         eventSystem.gameObject.SetActive(false);
-        StartCoroutine(SceneLoader.instance.Load("Menu"));
+        StartCoroutine(SceneLoader.instance.Load("GameMode"));
     }
 
     public void ChangeBodyColor()
@@ -41,7 +41,7 @@ public class PlayerSelect : MonoBehaviour
         float b = playerBodySliders[2].value;
 
         GameSettings.playerBodyColor = new Color(r, g, b);
-        playerPreview.GetComponent<MeshRenderer>().materials[0].SetColor("_MainColor", new Color(r, g, b));
+        playerPreview.GetComponent<MeshRenderer>().materials[0].SetColor("_Color", new Color(r, g, b));
     }
 
     public void ChangeStripeColor()
@@ -52,7 +52,7 @@ public class PlayerSelect : MonoBehaviour
         float b = playerStripeSliders[2].value;
 
         GameSettings.playerStripeColor = new Color(r, g, b);
-        playerPreview.GetComponent<MeshRenderer>().materials[1].SetColor("_MainColor", new Color(r, g, b));
+        playerPreview.GetComponent<MeshRenderer>().materials[1].SetColor("_Color", new Color(r, g, b));
     }
 
 }

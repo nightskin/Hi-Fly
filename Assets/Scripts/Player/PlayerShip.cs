@@ -43,14 +43,14 @@ public class PlayerShip : MonoBehaviour
     [SerializeField] float acceleration = 10;
 
     //For Shooting
-    public List<PlayerWeapon> weapons = new List<PlayerWeapon>();
+    List<PlayerWeapon> weapons = new List<PlayerWeapon>();
     int equipIndex =  0;
 
     public  Text weaponText;
     public Image reticle;
     [HideInInspector] public Vector2 reticlePosition = new Vector2(0.5f,0.5f);
     public LayerMask lockOnLayer;
-    [HideInInspector] public RaycastHit lockOn;
+    public RaycastHit lockOn;
     
 
     bool justDied;
@@ -60,8 +60,8 @@ public class PlayerShip : MonoBehaviour
     {
         justDied = false;
         Cursor.visible = false;
-        mesh.GetComponent<MeshRenderer>().materials[0].SetColor("_MainColor", GameSettings.playerBodyColor);
-        mesh.GetComponent<MeshRenderer>().materials[1].SetColor("_MainColor", GameSettings.playerStripeColor);
+        mesh.GetComponent<MeshRenderer>().materials[0].SetColor("_Color", GameSettings.playerBodyColor);
+        mesh.GetComponent<MeshRenderer>().materials[1].SetColor("_Color", GameSettings.playerStripeColor);
 
         targetSpeed = baseSpeed;
         
@@ -79,11 +79,13 @@ public class PlayerShip : MonoBehaviour
         {
             boostEffect.SetInt("_Show", 1);
             targetSpeed = boostSpeed;
+            camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, 70, 10 * Time.fixedDeltaTime);
         }
         else
         {
             boostEffect.SetInt("_Show", 0);
             targetSpeed = baseSpeed;
+            camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, 60, 10 * Time.fixedDeltaTime);
         }
         
         //Handles acceleration
